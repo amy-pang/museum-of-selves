@@ -8,7 +8,7 @@ export interface FigureMeshes {
 }
 
 /** Grid spacing. Smaller is smoother but slower (time grows with 1 / step³). */
-export const STEP = 0.017
+export const STEP = 0.013
 
 export function buildFigureMeshes(): FigureMeshes {
   return {
