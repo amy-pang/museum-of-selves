@@ -57,7 +57,7 @@ export function bodyField(x: number, y: number, z: number): number {
     0.035,
   )
   const torso = smin(
-    ellipsoid(x, y, z, [0, 0.9, 0], [0.37, 0.46, 0.33]),
+    ellipsoid(x, y, z, [0, 0.9, 0], [0.325, 0.46, 0.285]),
     capsule(ax, y, z, [0, 1.1, 0], [0.2, 1.08, 0], 0.14), // shoulders
     0.12,
   )
@@ -73,7 +73,7 @@ export function bodyField(x: number, y: number, z: number): number {
   partDistances[Region.Leg] = leg
   partDistances[Region.Foot] = foot
 
-  let d = smin(torso, head, 0.12)
+  let d = smin(torso, head, 0.16)
   d = smin(d, smin(arm, hand, 0.05), 0.06)
   return smin(d, smin(leg, foot, 0.07), 0.07)
 }
