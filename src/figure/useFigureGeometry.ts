@@ -38,9 +38,7 @@ let cache: Promise<FigureGeometry> | null = null
 
 function getGeometry(): Promise<FigureGeometry> {
   cache ??= loadMeshes().then((m) => {
-    const body = toGeometry(m.body)
-    body.setAttribute('color', new BufferAttribute(new Float32Array(m.body.positions.length), 3))
-    return { body, bodyRegions: m.body.regions!, hair: toGeometry(m.hair) }
+    return { body: toGeometry(m.body), bodyRegions: m.body.regions!, hair: toGeometry(m.hair) }
   })
   return cache
 }

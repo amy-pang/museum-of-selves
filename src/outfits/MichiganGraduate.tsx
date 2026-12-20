@@ -1,11 +1,9 @@
-import { useMemo } from 'react'
 import { DoubleSide, Quaternion, Vector3 } from 'three'
 import { Capsule } from '../components/Capsule'
 import { bodyField } from '../figure/body'
 import { DEFAULT_LOOK, type Look } from '../figure/look'
 import { clamp, smax, smin, type Bounds } from '../figure/sdf'
-import { surfaceNets } from '../figure/surfaceNets'
-import { toGeometry } from '../figure/useFigureGeometry'
+import { once, sculpt } from '../figure/sculpt'
 import { blockM } from './shared'
 
 /**
@@ -180,7 +178,7 @@ function Diploma() {
 
 // --- Outfit -----------------------------------------------------------------
 
-function buildOutfit() {
+const buildOutfit = once(() => {
   const stoleBounds = (y0: number, y1: number): Bounds => ({
     min: [STOLE_BOUNDS.min[0], y0, STOLE_BOUNDS.min[2]],
     size: [STOLE_BOUNDS.size[0], y1 - y0, STOLE_BOUNDS.size[2]],
@@ -189,18 +187,18 @@ function buildOutfit() {
   const maize = (x: number, y: number, z: number) => Math.max(stoleField(x, y, z), STOLE_BLUE_TOP - y)
   const blue = (x: number, y: number, z: number) => Math.max(stoleField(x, y, z), y - STOLE_BLUE_TOP)
   return {
-    gown: toGeometry(surfaceNets(gownField, GOWN_BOUNDS, STEP)),
-    stole: toGeometry(surfaceNets(maize, stoleBounds(STOLE_BLUE_TOP - 0.04, top), 0.012)),
-    stoleEnds: toGeometry(surfaceNets(blue, stoleBounds(STOLE_BOUNDS.min[1], STOLE_BLUE_TOP + 0.04), 0.012)),
-    shoes: toGeometry(surfaceNets(shoeField, SHOE_BOUNDS, STEP)),
+    gown: sculpt(gownField, GOWN_BOUNDS, STEP),
+    stole: sculpt(maize, stoleBounds(STOLE_BLUE_TOP - 0.04, top), 0.012),
+    stoleEnds: sculpt(blue, stoleBounds(STOLE_BOUNDS.min[1], STOLE_BLUE_TOP + 0.04), 0.012),
+    shoes: sculpt(shoeField, SHOE_BOUNDS, STEP),
     letter: blockM(),
     letterZ: stoleFront(STOLE_X, 0.7),
   }
-}
+})
 
 /** Wear it by placing it inside a Figure that uses MICHIGAN_GRADUATE_LOOK. */
 export function MichiganGraduate() {
-  const outfit = useMemo(buildOutfit, [])
+  const outfit = buildOutfit()
   return (
     <group>
       <mesh geometry={outfit.gown} castShadow receiveShadow>

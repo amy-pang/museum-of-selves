@@ -1,11 +1,9 @@
-import { useMemo } from 'react'
 import { QuadraticBezierCurve3, Quaternion, Vector3, type BufferGeometry } from 'three'
 import { Capsule } from '../components/Capsule'
 import { bodyField } from '../figure/body'
 import { DEFAULT_LOOK, type Look } from '../figure/look'
 import { clamp, smax, smin, type Bounds, type Vec3 } from '../figure/sdf'
-import { surfaceNets } from '../figure/surfaceNets'
-import { toGeometry } from '../figure/useFigureGeometry'
+import { once, sculpt } from '../figure/sculpt'
 import {
   Cord,
   frontOf,
@@ -181,7 +179,7 @@ function Banana({ geometry }: { geometry: BufferGeometry }) {
 
 // --- Outfit -----------------------------------------------------------------
 
-function buildOutfit() {
+const buildOutfit = once(() => {
   // The lanyard is a chain of short pieces that follow the hoodie's surface.
   const strand = (side: number) =>
     Array.from({ length: 9 }, (_, i) => {
@@ -191,24 +189,24 @@ function buildOutfit() {
   const string = (side: number) => [1.13, 1.09, 1.05, 1.01].map((y) => frontOf(hoodieField, side * 0.075, y, 0.005))
   const [bx, by, bz] = frontOf(hoodieField, 0, 0.9, 0.012)
   return {
-    hoodie: toGeometry(surfaceNets(hoodieField, HOODIE_BOUNDS, STEP)),
-    jeans: toGeometry(surfaceNets(trouserField, TROUSER_BOUNDS, STEP)),
-    shoes: toGeometry(surfaceNets(shoeField, SHOE_BOUNDS, STEP)),
-    soles: toGeometry(surfaceNets(soleField, SHOE_BOUNDS, 0.012)),
-    straps: toGeometry(surfaceNets(strapsOn(hoodieField), STRAP_BOUNDS, 0.012)),
-    pack: toGeometry(surfaceNets(packField, PACK_BOUNDS, 0.018)),
-    packPocket: toGeometry(surfaceNets(packPocketField, PACK_BOUNDS, 0.018)),
-    banana: toGeometry(surfaceNets(bananaField, BANANA_BOUNDS, 0.008)),
+    hoodie: sculpt(hoodieField, HOODIE_BOUNDS, STEP),
+    jeans: sculpt(trouserField, TROUSER_BOUNDS, STEP),
+    shoes: sculpt(shoeField, SHOE_BOUNDS, STEP),
+    soles: sculpt(soleField, SHOE_BOUNDS, 0.012),
+    straps: sculpt(strapsOn(hoodieField), STRAP_BOUNDS, 0.012),
+    pack: sculpt(packField, PACK_BOUNDS, 0.018),
+    packPocket: sculpt(packPocketField, PACK_BOUNDS, 0.018),
+    banana: sculpt(bananaField, BANANA_BOUNDS, 0.008),
     strands: [strand(-1), strand(1)],
     strings: [string(-1), string(1)],
     badge: [bx, by, bz] as Vec3,
     smile: frontOf(hoodieField, 0.145, 0.985, 0.002),
   }
-}
+})
 
 /** Wear it by placing it inside a Figure that uses AMAZON_INTERN_LOOK. */
 export function AmazonIntern() {
-  const outfit = useMemo(buildOutfit, [])
+  const outfit = buildOutfit()
   return (
     <group>
       {(

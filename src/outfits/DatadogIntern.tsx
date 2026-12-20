@@ -1,9 +1,7 @@
-import { useMemo } from 'react'
 import { bodyField } from '../figure/body'
 import { DEFAULT_LOOK, type Look } from '../figure/look'
 import { clamp, smax, smin, type Bounds, type Vec3 } from '../figure/sdf'
-import { surfaceNets } from '../figure/surfaceNets'
-import { toGeometry } from '../figure/useFigureGeometry'
+import { once, sculpt } from '../figure/sculpt'
 import {
   Cord,
   frontOf,
@@ -158,23 +156,23 @@ const ICED_COFFEE: readonly DrinkLayer[] = [
 
 // --- Outfit -----------------------------------------------------------------
 
-function buildOutfit() {
+const buildOutfit = once(() => {
   return {
-    tee: toGeometry(surfaceNets(teeField, TEE_BOUNDS, STEP)),
-    collar: toGeometry(surfaceNets(collarField, { min: [-0.5, 1.14, -0.45], size: [1, 0.1, 0.9] }, 0.012)),
-    trousers: toGeometry(surfaceNets(trouserField, TROUSER_BOUNDS, STEP)),
-    shoes: toGeometry(surfaceNets(shoeField, SHOE_BOUNDS, STEP)),
-    soles: toGeometry(surfaceNets(soleField, SHOE_BOUNDS, 0.012)),
+    tee: sculpt(teeField, TEE_BOUNDS, STEP),
+    collar: sculpt(collarField, { min: [-0.5, 1.14, -0.45], size: [1, 0.1, 0.9] }, 0.012),
+    trousers: sculpt(trouserField, TROUSER_BOUNDS, STEP),
+    shoes: sculpt(shoeField, SHOE_BOUNDS, STEP),
+    soles: sculpt(soleField, SHOE_BOUNDS, 0.012),
     face: frontOf(teeField, 0, 0.95, 0.008),
     // Lean the print to match the slope of the chest.
     faceTilt: Math.atan2(frontOf(teeField, 0, 1.03)[2] - frontOf(teeField, 0, 0.87)[2], 0.16),
     badge: frontOf(teeField, 0.2, 0.735, 0.008),
   }
-}
+})
 
 /** Wear it by placing it inside a Figure that uses DATADOG_INTERN_LOOK. */
 export function DatadogIntern() {
-  const outfit = useMemo(buildOutfit, [])
+  const outfit = buildOutfit()
   return (
     <group>
       {(

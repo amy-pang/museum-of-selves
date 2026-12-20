@@ -1,8 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { Quaternion, Shape, Vector3, type CanvasTexture } from 'three'
 import { DEFAULT_LOOK, type Look } from '../figure/look'
-import { surfaceNets } from '../figure/surfaceNets'
-import { toGeometry } from '../figure/useFigureGeometry'
+import { once, sculpt } from '../figure/sculpt'
 import {
   COLLAR_BOUNDS,
   collarField,
@@ -154,26 +153,26 @@ function Laptop({ screen }: { screen: CanvasTexture }) {
 
 // --- Outfit -----------------------------------------------------------------
 
-function buildOutfit() {
+const buildOutfit = once(() => {
   const letterAt = frontOf(sweaterField, 0, 0.91)
   return {
-    sweater: toGeometry(surfaceNets(sweaterField, SWEATER_BOUNDS, STEP)),
-    collar: toGeometry(surfaceNets(collarField, COLLAR_BOUNDS, 0.012)),
-    straps: toGeometry(surfaceNets(strapsOn(sweaterField), STRAP_BOUNDS, 0.012)),
-    pack: toGeometry(surfaceNets(packField, PACK_BOUNDS, 0.018)),
-    packPocket: toGeometry(surfaceNets(packPocketField, PACK_BOUNDS, 0.018)),
-    trousers: toGeometry(surfaceNets(trouserField, TROUSER_BOUNDS, STEP)),
-    shoes: toGeometry(surfaceNets(shoeField, SHOE_BOUNDS, STEP)),
-    soles: toGeometry(surfaceNets(soleField, SHOE_BOUNDS, 0.012)),
+    sweater: sculpt(sweaterField, SWEATER_BOUNDS, STEP),
+    collar: sculpt(collarField, COLLAR_BOUNDS, 0.012),
+    straps: sculpt(strapsOn(sweaterField), STRAP_BOUNDS, 0.012),
+    pack: sculpt(packField, PACK_BOUNDS, 0.018),
+    packPocket: sculpt(packPocketField, PACK_BOUNDS, 0.018),
+    trousers: sculpt(trouserField, TROUSER_BOUNDS, STEP),
+    shoes: sculpt(shoeField, SHOE_BOUNDS, STEP),
+    soles: sculpt(soleField, SHOE_BOUNDS, 0.012),
     letter: blockH(),
     letterAt,
     letterFacing: new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), outwardAt(sweaterField, letterAt)),
   }
-}
+})
 
 /** Wear it by placing it inside a Figure that uses HARVARD_MASTERS_LOOK. */
 export function HarvardMasters() {
-  const outfit = useMemo(buildOutfit, [])
+  const outfit = buildOutfit()
   const screen = useMemo(() => drawTexture(640, 420, drawScreen), [])
   useEffect(() => () => screen.dispose(), [screen])
 

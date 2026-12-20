@@ -3,8 +3,7 @@ import { Quaternion, Shape, Vector3, type BufferGeometry, type CanvasTexture } f
 import { Capsule } from '../components/Capsule'
 import { DEFAULT_LOOK, type Look } from '../figure/look'
 import { smin, type Bounds, type Vec3 } from '../figure/sdf'
-import { surfaceNets } from '../figure/surfaceNets'
-import { toGeometry } from '../figure/useFigureGeometry'
+import { once, sculpt } from '../figure/sculpt'
 import {
   blockM,
   COLLAR_BOUNDS,
@@ -273,21 +272,21 @@ function Paper({ page }: { page: CanvasTexture }) {
 
 // --- Outfit -----------------------------------------------------------------
 
-function buildOutfit() {
+const buildOutfit = once(() => {
   const letterAt = frontOf(sweaterField, 0, 0.91)
   return {
-    sweater: toGeometry(surfaceNets(sweaterField, SWEATER_BOUNDS, STEP)),
-    collar: toGeometry(surfaceNets(collarField, COLLAR_BOUNDS, 0.012)),
-    trousers: toGeometry(surfaceNets(trouserField, TROUSER_BOUNDS, STEP)),
-    shoes: toGeometry(surfaceNets(shoeField, SHOE_BOUNDS, STEP)),
-    soles: toGeometry(surfaceNets(soleField, SHOE_BOUNDS, 0.012)),
-    robot: toGeometry(surfaceNets(robotField, ROBOT_BOUNDS, 0.007)),
+    sweater: sculpt(sweaterField, SWEATER_BOUNDS, STEP),
+    collar: sculpt(collarField, COLLAR_BOUNDS, 0.012),
+    trousers: sculpt(trouserField, TROUSER_BOUNDS, STEP),
+    shoes: sculpt(shoeField, SHOE_BOUNDS, STEP),
+    soles: sculpt(soleField, SHOE_BOUNDS, 0.012),
+    robot: sculpt(robotField, ROBOT_BOUNDS, 0.007),
     bubble: bubbleShape(),
     letter: blockM(),
     letterAt,
     letterFacing: new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), outwardAt(sweaterField, letterAt)),
   }
-}
+})
 
 /** An agent's clue, such as: red circle → A. */
 const drawClue = ([kind, relation, bin]: Agent['clue']) =>
@@ -314,7 +313,7 @@ const drawBinLabel = (letter: string) =>
 
 /** Wear it by placing it inside a Figure that uses SLED_LAB_RESEARCHER_LOOK. */
 export function SledLabResearcher() {
-  const outfit = useMemo(buildOutfit, [])
+  const outfit = buildOutfit()
   const textures = useMemo(
     () => ({
       page: drawTexture(420, 560, drawPaper),

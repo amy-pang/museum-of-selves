@@ -4,8 +4,7 @@ import { Capsule } from '../components/Capsule'
 import { bodyField } from '../figure/body'
 import { DEFAULT_LOOK, type Look } from '../figure/look'
 import { clamp, type Vec3 } from '../figure/sdf'
-import { surfaceNets } from '../figure/surfaceNets'
-import { toGeometry } from '../figure/useFigureGeometry'
+import { once, sculpt } from '../figure/sculpt'
 import {
   blockM,
   COLLAR_BOUNDS,
@@ -389,24 +388,24 @@ function DetectionBox({ label }: { label: CanvasTexture }) {
 
 // --- Outfit -----------------------------------------------------------------
 
-function buildOutfit() {
+const buildOutfit = once(() => {
   return {
-    sweater: toGeometry(surfaceNets(sweaterField, SWEATER_BOUNDS, STEP)),
-    collar: toGeometry(surfaceNets(collarField, COLLAR_BOUNDS, 0.012)),
-    trousers: toGeometry(surfaceNets(trouserField, TROUSER_BOUNDS, STEP)),
-    shoes: toGeometry(surfaceNets(shoeField, SHOE_BOUNDS, STEP)),
-    soles: toGeometry(surfaceNets(soleField, SHOE_BOUNDS, 0.012)),
+    sweater: sculpt(sweaterField, SWEATER_BOUNDS, STEP),
+    collar: sculpt(collarField, COLLAR_BOUNDS, 0.012),
+    trousers: sculpt(trouserField, TROUSER_BOUNDS, STEP),
+    shoes: sculpt(shoeField, SHOE_BOUNDS, STEP),
+    soles: sculpt(soleField, SHOE_BOUNDS, 0.012),
     headphones: fitHeadphones(),
     letter: blockM(),
     letterAt: frontOf(sweaterField, 0, 0.9),
     // Lean the letter to match the slope of the chest.
     letterTilt: Math.atan2(frontOf(sweaterField, 0, 0.97)[2] - frontOf(sweaterField, 0, 0.83)[2], 0.14),
   }
-}
+})
 
 /** Wear it by placing it inside a Figure that uses STRYKER_MDP_LOOK. */
 export function StrykerMdp() {
-  const outfit = useMemo(buildOutfit, [])
+  const outfit = buildOutfit()
   const textures = useMemo(
     () => ({
       screen: drawTexture(640, 440, drawScreen),

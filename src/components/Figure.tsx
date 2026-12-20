@@ -1,5 +1,5 @@
-import { useLayoutEffect } from 'react'
-import { BufferAttribute } from 'three'
+import { useLayoutEffect, useMemo } from 'react'
+import { BufferAttribute, BufferGeometry } from 'three'
 import { HEAD_CENTER } from '../figure/body'
 import { COLORS, paintBody, type Look } from '../figure/look'
 import { useFigureGeometry } from '../figure/useFigureGeometry'
@@ -16,21 +16,34 @@ export function Figure({ look, onReady, children }: Props) {
   const geometry = useFigureGeometry()
   const single = look.finish === 'single'
 
+  // Every figure shares the same sculpted body, but has its own paint.
+  const body = useMemo(() => {
+    if (!geometry) return null
+    const { position, normal } = geometry.body.attributes
+    const own = new BufferGeometry()
+    own.setAttribute('position', position)
+    own.setAttribute('normal', normal)
+    own.setAttribute('color', new BufferAttribute(new Float32Array(position.count * 3), 3))
+    own.setIndex(geometry.body.index)
+    own.boundingSphere = geometry.body.boundingSphere
+    return own
+  }, [geometry])
+
   useLayoutEffect(() => {
-    if (!geometry) return
-    const colors = geometry.body.getAttribute('color') as BufferAttribute
-    const positions = geometry.body.getAttribute('position') as BufferAttribute
+    if (!geometry || !body) return
+    const colors = body.getAttribute('color') as BufferAttribute
+    const positions = body.getAttribute('position') as BufferAttribute
     paintBody(colors.array as Float32Array, positions.array as Float32Array, geometry.bodyRegions, look)
     colors.needsUpdate = true
     onReady?.()
-  }, [geometry, look, onReady])
+  }, [geometry, body, look, onReady])
 
-  if (!geometry) return null
+  if (!geometry || !body) return null
   const hair = single ? COLORS.single : COLORS.hair
 
   return (
     <group>
-      <mesh geometry={geometry.body} castShadow receiveShadow>
+      <mesh geometry={body} castShadow receiveShadow>
         <meshStandardMaterial vertexColors roughness={0.58} />
       </mesh>
       <mesh geometry={geometry.hair} castShadow receiveShadow>
