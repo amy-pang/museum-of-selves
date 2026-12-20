@@ -8,9 +8,11 @@ import { Eyes } from './Eyes'
 interface Props {
   look: Look
   onReady?: () => void
+  /** Outfit pieces worn on top of the body. */
+  children?: React.ReactNode
 }
 
-export function Figure({ look, onReady }: Props) {
+export function Figure({ look, onReady, children }: Props) {
   const geometry = useFigureGeometry()
   const single = look.finish === 'single'
 
@@ -44,6 +46,7 @@ export function Figure({ look, onReady }: Props) {
             </mesh>
           ))}
       </group>
+      {children}
     </group>
   )
 }

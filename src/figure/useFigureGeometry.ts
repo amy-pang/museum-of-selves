@@ -9,7 +9,7 @@ export interface FigureGeometry {
   hair: BufferGeometry
 }
 
-function toGeometry(m: MeshData): BufferGeometry {
+export function toGeometry(m: MeshData): BufferGeometry {
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(m.positions, 3))
   g.setAttribute('normal', new BufferAttribute(m.normals, 3))

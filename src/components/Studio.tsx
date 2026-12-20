@@ -12,6 +12,8 @@ interface TurntableState {
 interface Props {
   look: Look
   onReady: () => void
+  /** Outfit pieces for the figure to wear. */
+  children?: React.ReactNode
 }
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -72,7 +74,7 @@ function Room() {
   )
 }
 
-export function Studio({ look, onReady }: Props) {
+export function Studio({ look, onReady, children }: Props) {
   const turntable = useRef<TurntableState>({ rotation: 0, spinning: !reducedMotion() })
   const drag = useRef<number | null>(null)
   return (
@@ -98,7 +100,9 @@ export function Studio({ look, onReady }: Props) {
       <Room />
       <group position={[0, 0.5, 0]}>
         <Turntable state={turntable}>
-          <Figure look={look} onReady={onReady} />
+          <Figure look={look} onReady={onReady}>
+            {children}
+          </Figure>
         </Turntable>
       </group>
     </Canvas>
