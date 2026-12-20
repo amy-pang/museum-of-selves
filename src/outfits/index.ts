@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import type { Look } from '../figure/look'
 import { AMAZON_INTERN_LOOK, AmazonIntern } from './AmazonIntern'
 import { DATADOG_INTERN_LOOK, DatadogIntern } from './DatadogIntern'
+import { HARVARD_MASTERS_LOOK, HarvardMasters } from './HarvardMasters'
 import { MICHIGAN_GRADUATE_LOOK, MichiganGraduate } from './MichiganGraduate'
 import { STRYKER_MDP_LOOK, StrykerMdp } from './StrykerMdp'
 
@@ -18,4 +19,5 @@ export const OUTFITS: Partial<Record<string, OutfitEntry>> = {
   'amazon-intern': { look: AMAZON_INTERN_LOOK, Pieces: AmazonIntern },
   'datadog-intern': { look: DATADOG_INTERN_LOOK, Pieces: DatadogIntern },
   'stryker-mdp': { look: STRYKER_MDP_LOOK, Pieces: StrykerMdp },
+  'harvard-masters': { look: HARVARD_MASTERS_LOOK, Pieces: HarvardMasters },
 }

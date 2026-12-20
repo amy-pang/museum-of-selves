@@ -1,12 +1,27 @@
 import { useEffect, useMemo } from 'react'
-import { CanvasTexture, Quaternion, Shape, SRGBColorSpace, Vector3 } from 'three'
+import { Quaternion, Shape, Vector3, type CanvasTexture } from 'three'
 import { Capsule } from '../components/Capsule'
 import { bodyField } from '../figure/body'
 import { DEFAULT_LOOK, type Look } from '../figure/look'
-import { clamp, smax, smin, type Bounds, type Vec3 } from '../figure/sdf'
+import { clamp, type Vec3 } from '../figure/sdf'
 import { surfaceNets } from '../figure/surfaceNets'
 import { toGeometry } from '../figure/useFigureGeometry'
-import { blockM, Cord, frontOf, SHOE_BOUNDS, shoeField, soleField, TROUSER_BOUNDS, trouserField } from './shared'
+import {
+  blockM,
+  COLLAR_BOUNDS,
+  collarField,
+  Cord,
+  drawTexture,
+  frontOf,
+  outwardAt,
+  SHOE_BOUNDS,
+  shoeField,
+  soleField,
+  SWEATER_BOUNDS,
+  sweaterField,
+  TROUSER_BOUNDS,
+  trouserField,
+} from './shared'
 
 /**
  * Outfit: Stryker MDP, a student project on tracking surgical instruments with computer vision.
@@ -39,36 +54,6 @@ export const STRYKER_MDP_LOOK: Look = {
 
 const STEP = 0.015
 
-// --- Sweater ----------------------------------------------------------------
-
-const SWEATER_HEM = 0.63
-const SWEATER_BOUNDS: Bounds = { min: [-0.64, 0.58, -0.46], size: [1.28, 0.7, 0.92] }
-
-/** A soft long sleeve along the arm in body.ts, gathered at the cuff. */
-function sleeveField(ax: number, y: number, z: number): number {
-  const ux = 0.155, uy = -0.35, uz = 0.06
-  const qx = ax - 0.3, qy = y - 1.1
-  const len = Math.hypot(ux, uy, uz)
-  const t = (qx * ux + qy * uy + z * uz) / (len * len)
-  const h = clamp(t, 0, 1)
-  const cuff = 0.016 * clamp((t - 0.78) / 0.05, 0, 1)
-  const tube = Math.hypot(qx - ux * h, qy - uy * h, z - uz * h) - (0.116 - cuff)
-  return smax(tube, (t - 0.94) * len, 0.02)
-}
-
-function sweaterField(x: number, y: number, z: number): number {
-  const yoke = smax(bodyField(x, y, z) - 0.027, 1.0 - y, 0.12)
-  const band = 0.016 * clamp((SWEATER_HEM + 0.06 - y) / 0.02, 0, 1) // ribbed hem
-  const rx = 0.36 - band, rz = 0.33 - band
-  const middle = smax((Math.hypot(x / rx, z / rz) - 1) * rz, Math.max(SWEATER_HEM - y, y - 1.12), 0.04)
-  const d = smin(smin(yoke, middle, 0.08), sleeveField(Math.abs(x), y, z), 0.03)
-  return smax(d, y - 1.2, 0.015)
-}
-
-/** Ribbed crew neck. */
-const collarField = (x: number, y: number, z: number) =>
-  smax(bodyField(x, y, z) - 0.036, Math.abs(y - 1.19) - 0.02, 0.015)
-
 // --- Headphones -------------------------------------------------------------
 
 const HEADPHONE_BLACK = '#0b0b0d'
@@ -77,10 +62,7 @@ const HEADPHONE_BLACK = '#0b0b0d'
 function fitHeadphones() {
   // Each ear cup lies flat: it faces straight out from the chest at that point.
   const [x, y, z] = frontOf(sweaterField, 0.2, 1.085)
-  const e = 0.01
-  const slope = (dx: number, dy: number, dz: number) =>
-    sweaterField(x + dx, y + dy, z + dz) - sweaterField(x - dx, y - dy, z - dz)
-  const out = new Vector3(slope(e, 0, 0), slope(0, e, 0), slope(0, 0, e)).normalize()
+  const out = outwardAt(sweaterField, [x, y, z])
 
   // The band runs from one cup, round the back of the collar, to the other.
   const surface = (px: number, py: number, pz: number) =>
@@ -309,19 +291,6 @@ function CameraRig() {
 
 // --- Drawn screens ----------------------------------------------------------
 
-/** Draws onto a canvas and returns it as a texture. */
-function drawTexture(width: number, height: number, draw: (c: CanvasRenderingContext2D) => void): CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const context = canvas.getContext('2d')
-  if (context) draw(context)
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
-  texture.anisotropy = 8
-  return texture
-}
-
 /** A name tag for a detection, as drawn by an object detector. */
 function drawLabel(c: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, color: string) {
   c.font = `bold ${size}px ui-monospace, Menlo, monospace`
@@ -423,7 +392,7 @@ function DetectionBox({ label }: { label: CanvasTexture }) {
 function buildOutfit() {
   return {
     sweater: toGeometry(surfaceNets(sweaterField, SWEATER_BOUNDS, STEP)),
-    collar: toGeometry(surfaceNets(collarField, { min: [-0.5, 1.14, -0.45], size: [1, 0.1, 0.9] }, 0.012)),
+    collar: toGeometry(surfaceNets(collarField, COLLAR_BOUNDS, 0.012)),
     trousers: toGeometry(surfaceNets(trouserField, TROUSER_BOUNDS, STEP)),
     shoes: toGeometry(surfaceNets(shoeField, SHOE_BOUNDS, STEP)),
     soles: toGeometry(surfaceNets(soleField, SHOE_BOUNDS, 0.012)),

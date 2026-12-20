@@ -10,10 +10,14 @@ import {
   Cord,
   frontOf,
   IcedDrink,
-  roundedBox,
+  PACK_BOUNDS,
+  packField,
+  packPocketField,
   SHOE_BOUNDS,
   shoeField,
   soleField,
+  STRAP_BOUNDS,
+  strapsOn,
   TROUSER_BOUNDS,
   trouserField,
   type DrinkLayer,
@@ -78,27 +82,6 @@ function hoodieField(x: number, y: number, z: number): number {
   // The hood, lying folded around the neck.
   const ring = (Math.hypot(x / 0.35, (z + 0.005) / 0.3) - 1) * 0.31
   return smin(d, Math.hypot(ring, (y - 1.165) * 0.9) - 0.045, 0.02)
-}
-
-// --- Backpack ---------------------------------------------------------------
-
-const PACK_BOUNDS: Bounds = { min: [-0.36, 0.38, -0.82], size: [0.72, 0.76, 0.6] }
-
-/** The main bag. It is deep enough to sit over the long hair at the back. */
-const packField = (x: number, y: number, z: number) =>
-  roundedBox(x, y, z, [0, 0.76, -0.49], [0.28, 0.31, 0.21], 0.11)
-
-/** The smaller pocket on the back of the bag. */
-const packPocketField = (x: number, y: number, z: number) =>
-  roundedBox(x, y, z, [0, 0.64, -0.69], [0.2, 0.145, 0.065], 0.05)
-
-const STRAP_BOUNDS: Bounds = { min: [-0.42, 0.72, -0.12], size: [0.84, 0.52, 0.6] }
-
-/** Shoulder straps: raised bands on the hoodie that curve out under the arms. */
-function strapField(x: number, y: number, z: number): number {
-  const bend = clamp((0.96 - y) / 0.2, 0, 1)
-  const band = Math.abs(Math.abs(x) - 0.25 - 0.07 * bend * bend) - 0.034
-  return smax(hoodieField(x, y, z) - 0.02, Math.max(band, 0.77 - y, -z), 0.012)
 }
 
 // --- Banana -----------------------------------------------------------------
@@ -212,7 +195,7 @@ function buildOutfit() {
     jeans: toGeometry(surfaceNets(trouserField, TROUSER_BOUNDS, STEP)),
     shoes: toGeometry(surfaceNets(shoeField, SHOE_BOUNDS, STEP)),
     soles: toGeometry(surfaceNets(soleField, SHOE_BOUNDS, 0.012)),
-    straps: toGeometry(surfaceNets(strapField, STRAP_BOUNDS, 0.012)),
+    straps: toGeometry(surfaceNets(strapsOn(hoodieField), STRAP_BOUNDS, 0.012)),
     pack: toGeometry(surfaceNets(packField, PACK_BOUNDS, 0.018)),
     packPocket: toGeometry(surfaceNets(packPocketField, PACK_BOUNDS, 0.018)),
     banana: toGeometry(surfaceNets(bananaField, BANANA_BOUNDS, 0.008)),

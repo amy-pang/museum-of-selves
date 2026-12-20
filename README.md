@@ -36,7 +36,8 @@ stays responsive.
 | `src/outfits/AmazonIntern.tsx` | Outfit: hoodie, jeans, badge, backpack, iced latte and banana. View it at `/?outfit=amazon-intern` |
 | `src/outfits/DatadogIntern.tsx` | Outfit: purple tee, trousers, badge, laptop and iced coffee. View it at `/?outfit=datadog-intern` |
 | `src/outfits/StrykerMdp.tsx` | Outfit: sweater, jeans, headphones, scalpel, instrument tray, Raspberry Pi camera and tablet. View it at `/?outfit=stryker-mdp` |
-| `src/outfits/shared.tsx` | Trousers, sneakers, iced drinks and helpers used by several outfits |
+| `src/outfits/HarvardMasters.tsx` | Outfit: cream sweater with a crimson H, backpack and laptop. View it at `/?outfit=harvard-masters` |
+| `src/outfits/shared.tsx` | Sweater, trousers, sneakers, backpack, iced drinks and helpers used by several outfits |
 | `src/outfits/index.ts` | The list of outfits and their names |
 | `src/components/Studio.tsx` | Scene, lighting, turntable and drag-to-turn |
 

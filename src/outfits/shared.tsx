@@ -1,7 +1,7 @@
-import { Shape } from 'three'
+import { CanvasTexture, Shape, SRGBColorSpace, Vector3 } from 'three'
 import { Capsule } from '../components/Capsule'
 import { bodyField } from '../figure/body'
-import { clamp, smax, type Bounds, type Field, type Vec3 } from '../figure/sdf'
+import { clamp, smax, smin, type Bounds, type Field, type Vec3 } from '../figure/sdf'
 
 // Pieces and helpers used by more than one outfit.
 
@@ -104,3 +104,77 @@ export function blockM(): Shape {
   points.forEach(([x, y], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)))
   return shape
 }
+
+/** The direction a garment's surface faces at a point, for laying things flat on it. */
+export function outwardAt(garment: Field, [x, y, z]: Vec3): Vector3 {
+  const e = 0.01
+  return new Vector3(
+    garment(x + e, y, z) - garment(x - e, y, z),
+    garment(x, y + e, z) - garment(x, y - e, z),
+    garment(x, y, z + e) - garment(x, y, z - e),
+  ).normalize()
+}
+
+/** Draws onto a canvas and returns it as a texture. */
+export function drawTexture(width: number, height: number, draw: (c: CanvasRenderingContext2D) => void): CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d')
+  if (context) draw(context)
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}
+
+const SWEATER_HEM = 0.63
+export const SWEATER_BOUNDS: Bounds = { min: [-0.64, 0.58, -0.46], size: [1.28, 0.7, 0.92] }
+
+/** A soft long sleeve along the arm in body.ts, gathered at the cuff. */
+function sleeveField(ax: number, y: number, z: number): number {
+  const ux = 0.155, uy = -0.35, uz = 0.06
+  const qx = ax - 0.3, qy = y - 1.1
+  const len = Math.hypot(ux, uy, uz)
+  const t = (qx * ux + qy * uy + z * uz) / (len * len)
+  const h = clamp(t, 0, 1)
+  const cuff = 0.016 * clamp((t - 0.78) / 0.05, 0, 1)
+  const tube = Math.hypot(qx - ux * h, qy - uy * h, z - uz * h) - (0.116 - cuff)
+  return smax(tube, (t - 0.94) * len, 0.02)
+}
+
+/** A plain crew-neck sweater. */
+export function sweaterField(x: number, y: number, z: number): number {
+  const yoke = smax(bodyField(x, y, z) - 0.027, 1.0 - y, 0.12)
+  const band = 0.016 * clamp((SWEATER_HEM + 0.06 - y) / 0.02, 0, 1) // ribbed hem
+  const rx = 0.36 - band, rz = 0.33 - band
+  const middle = smax((Math.hypot(x / rx, z / rz) - 1) * rz, Math.max(SWEATER_HEM - y, y - 1.12), 0.04)
+  const d = smin(smin(yoke, middle, 0.08), sleeveField(Math.abs(x), y, z), 0.03)
+  return smax(d, y - 1.2, 0.015)
+}
+
+/** The sweater's ribbed crew neck. */
+export const COLLAR_BOUNDS: Bounds = { min: [-0.5, 1.14, -0.45], size: [1, 0.1, 0.9] }
+export const collarField = (x: number, y: number, z: number) =>
+  smax(bodyField(x, y, z) - 0.036, Math.abs(y - 1.19) - 0.02, 0.015)
+
+export const PACK_BOUNDS: Bounds = { min: [-0.36, 0.38, -0.82], size: [0.72, 0.76, 0.6] }
+
+/** The main bag. It is deep enough to sit over the long hair at the back. */
+export const packField = (x: number, y: number, z: number) =>
+  roundedBox(x, y, z, [0, 0.76, -0.49], [0.28, 0.31, 0.21], 0.11)
+
+/** The smaller pocket on the back of the bag. */
+export const packPocketField = (x: number, y: number, z: number) =>
+  roundedBox(x, y, z, [0, 0.64, -0.69], [0.2, 0.145, 0.065], 0.05)
+
+export const STRAP_BOUNDS: Bounds = { min: [-0.42, 0.72, -0.12], size: [0.84, 0.52, 0.6] }
+
+/** Shoulder straps: raised bands on a garment that curve out under the arms. */
+export const strapsOn =
+  (garment: Field): Field =>
+  (x, y, z) => {
+    const bend = clamp((0.96 - y) / 0.2, 0, 1)
+    const band = Math.abs(Math.abs(x) - 0.25 - 0.07 * bend * bend) - 0.034
+    return smax(garment(x, y, z) - 0.02, Math.max(band, 0.77 - y, -z), 0.012)
+  }
