@@ -36,7 +36,7 @@ export const SECTIONS: Section[] = [
     title: 'Experience',
     color: '#8466b8',
     preview: 'datadog-intern',
-    outfits: pick('sled-lab-researcher', 'stryker-mdp', 'amazon-intern', 'datadog-intern'),
+    outfits: pick('sled-lab-researcher', 'amazon-intern', 'stryker-mdp', 'datadog-intern'),
   },
 ]
 

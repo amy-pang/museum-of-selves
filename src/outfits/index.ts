@@ -32,20 +32,20 @@ export const OUTFITS: OutfitEntry[] = [
     Pieces: SledLabResearcher,
   },
   {
-    name: 'stryker-mdp',
-    title: 'Stryker MDP',
-    caption: 'Tracking surgical instruments',
-    arch: '#357f78',
-    look: STRYKER_MDP_LOOK,
-    Pieces: StrykerMdp,
-  },
-  {
     name: 'amazon-intern',
     title: 'Amazon SWE Intern',
     caption: 'Seattle',
     arch: '#cc6c2c',
     look: AMAZON_INTERN_LOOK,
     Pieces: AmazonIntern,
+  },
+  {
+    name: 'stryker-mdp',
+    title: 'Stryker MDP',
+    caption: 'Tracking surgical instruments',
+    arch: '#357f78',
+    look: STRYKER_MDP_LOOK,
+    Pieces: StrykerMdp,
   },
   {
     name: 'datadog-intern',
