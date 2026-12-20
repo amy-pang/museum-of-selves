@@ -4,36 +4,24 @@ import type { Group, PerspectiveCamera } from 'three'
 import type { Look } from '../figure/look'
 import { Figure } from './Figure'
 
-export type View = 'front' | 'side' | 'back'
-const VIEW_ANGLE: Record<View, number> = { front: 0, side: -Math.PI / 2, back: Math.PI }
-
-export interface TurntableState {
+interface TurntableState {
   rotation: number
   spinning: boolean
-  /** Angle to ease toward, or null to stay put. */
-  target: number | null
 }
 
 interface Props {
   look: Look
-  lightsOff: boolean
-  turntable: RefObject<TurntableState>
   onReady: () => void
 }
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Turns the figure: slow spin, easing to a chosen view, or following a drag. */
+/** Turns the figure: slow spin until it is dragged, then following the drag. */
 function Turntable({ state, children }: { state: RefObject<TurntableState>; children: React.ReactNode }) {
   const group = useRef<Group>(null)
   useFrame((_, dt) => {
     const s = state.current
     if (s.spinning) s.rotation += dt * 0.36
-    if (s.target !== null) {
-      const k = reducedMotion() ? 1 : 1 - Math.pow(0.0005, dt) // frame-rate independent easing
-      s.rotation += (s.target - s.rotation) * k
-      if (Math.abs(s.target - s.rotation) < 0.001) s.target = null
-    }
     if (group.current) group.current.rotation.y = s.rotation
   })
   return <group ref={group}>{children}</group>
@@ -51,31 +39,30 @@ function ResponsiveCamera() {
   return null
 }
 
-function Room({ lightsOff }: { lightsOff: boolean }) {
-  const d = lightsOff
+function Room() {
   return (
     <>
-      <color attach="background" args={[d ? '#071116' : '#1d4452']} />
-      <hemisphereLight args={['#ffffff', '#5a4a3a', d ? 0.15 : 1.9]} />
+      <color attach="background" args={['#1d4452']} />
+      <hemisphereLight args={['#ffffff', '#5a4a3a', 1.9]} />
       <spotLight
         position={[2.5, 7, 5]}
         angle={0.42}
         penumbra={0.5}
         decay={0}
-        intensity={d ? 0.35 : 4.2}
+        intensity={4.2}
         color="#fff3e0"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0005}
       />
-      <directionalLight position={[-4, 4, -3]} intensity={d ? 0.15 : 1.1} color="#9fd8ff" />
+      <directionalLight position={[-4, 4, -3]} intensity={1.1} color="#9fd8ff" />
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[40, 40]} />
         <meshStandardMaterial color="#c4ad8c" roughness={0.85} />
       </mesh>
       <mesh position={[0, 8, -4]}>
         <planeGeometry args={[40, 20]} />
-        <meshStandardMaterial color={d ? '#0d2530' : '#2a6275'} roughness={0.9} />
+        <meshStandardMaterial color="#2a6275" roughness={0.9} />
       </mesh>
       <mesh position={[0, 0.25, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[1, 1.05, 0.5, 64]} />
@@ -85,12 +72,9 @@ function Room({ lightsOff }: { lightsOff: boolean }) {
   )
 }
 
-export function Studio({ look, lightsOff, turntable, onReady }: Props) {
+export function Studio({ look, onReady }: Props) {
+  const turntable = useRef<TurntableState>({ rotation: 0, spinning: !reducedMotion() })
   const drag = useRef<number | null>(null)
-  const stop = () => {
-    turntable.current.spinning = false
-    turntable.current.target = null
-  }
   return (
     <Canvas
       shadows
@@ -99,7 +83,7 @@ export function Studio({ look, lightsOff, turntable, onReady }: Props) {
       style={{ touchAction: 'pan-y', cursor: 'grab' }}
       onPointerDown={(e) => {
         drag.current = e.clientX
-        stop()
+        turntable.current.spinning = false
         ;(e.target as Element).setPointerCapture?.(e.pointerId)
       }}
       onPointerMove={(e) => {
@@ -111,17 +95,12 @@ export function Studio({ look, lightsOff, turntable, onReady }: Props) {
       onPointerCancel={() => (drag.current = null)}
     >
       <ResponsiveCamera />
-      <Room lightsOff={lightsOff} />
+      <Room />
       <group position={[0, 0.5, 0]}>
         <Turntable state={turntable}>
-          <Figure look={look} glow={lightsOff} onReady={onReady} />
+          <Figure look={look} onReady={onReady} />
         </Turntable>
       </group>
     </Canvas>
   )
-}
-
-/** The nearest whole turn plus the chosen view, so the figure never spins the long way round. */
-export function angleFor(view: View, current: number) {
-  return Math.round(current / (2 * Math.PI)) * 2 * Math.PI + VIEW_ANGLE[view]
 }

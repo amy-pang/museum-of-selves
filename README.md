@@ -33,7 +33,6 @@ stays responsive.
 | `src/components/Figure.tsx` | The figure: body, hair, eyes, blush |
 | `src/components/Eyes.tsx` | Eye styles |
 | `src/components/Studio.tsx` | Scene, lighting, turntable and drag-to-turn |
-| `src/components/ControlPanel.tsx` | Side panel controls |
 
 To change proportions, edit the numbers in `body.ts` (units: feet at y = 0, head centre at y = 1.68).
 To restyle the hair, edit `hair.ts`.

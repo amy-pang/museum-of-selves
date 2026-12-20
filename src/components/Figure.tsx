@@ -7,23 +7,12 @@ import { Eyes } from './Eyes'
 
 interface Props {
   look: Look
-  /** Lights-off mode: the figure glows softly in its own colours. */
-  glow: boolean
   onReady?: () => void
 }
 
-/** Makes the glow follow the painted colours, so clothes still show with the lights off. */
-const glowInVertexColors = (shader: { fragmentShader: string }) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    'vec3 totalEmissiveRadiance = emissive;',
-    'vec3 totalEmissiveRadiance = emissive * vColor.rgb;',
-  )
-}
-
-export function Figure({ look, glow, onReady }: Props) {
+export function Figure({ look, onReady }: Props) {
   const geometry = useFigureGeometry()
   const single = look.finish === 'single'
-  const glowAmount = glow ? (single ? 0.8 : 0.4) : 0
 
   useLayoutEffect(() => {
     if (!geometry) return
@@ -40,16 +29,10 @@ export function Figure({ look, glow, onReady }: Props) {
   return (
     <group>
       <mesh geometry={geometry.body} castShadow receiveShadow>
-        <meshStandardMaterial
-          vertexColors
-          roughness={0.58}
-          emissive="#ffffff"
-          emissiveIntensity={glowAmount}
-          onBeforeCompile={glowInVertexColors}
-        />
+        <meshStandardMaterial vertexColors roughness={0.58} />
       </mesh>
       <mesh geometry={geometry.hair} castShadow receiveShadow>
-        <meshStandardMaterial color={hair} roughness={0.5} emissive={hair} emissiveIntensity={glowAmount} />
+        <meshStandardMaterial color={hair} roughness={0.5} />
       </mesh>
       <group position={HEAD_CENTER}>
         <Eyes style={look.eyes} single={single} />
