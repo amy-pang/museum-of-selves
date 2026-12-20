@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
-import { DoubleSide, Quaternion, Shape, Vector3 } from 'three'
+import { DoubleSide, Quaternion, Vector3 } from 'three'
 import { Capsule } from '../components/Capsule'
 import { bodyField } from '../figure/body'
 import { DEFAULT_LOOK, type Look } from '../figure/look'
 import { clamp, smax, smin, type Bounds } from '../figure/sdf'
 import { surfaceNets } from '../figure/surfaceNets'
 import { toGeometry } from '../figure/useFigureGeometry'
+import { blockM } from './shared'
 
 /**
  * Sample outfit: a University of Michigan graduate.
@@ -88,21 +89,6 @@ const SHOE_BOUNDS: Bounds = { min: [-0.36, -0.03, -0.2], size: [0.72, 0.28, 0.52
 
 function shoeField(x: number, y: number, z: number): number {
   return smax(bodyField(x, y, z) - 0.014, Math.max(y - 0.16, -0.002 - y), 0.015)
-}
-
-// --- Block M ----------------------------------------------------------------
-
-/** A simple block letter M, 1 unit wide and centred on the origin. */
-function blockM(): Shape {
-  const half: [number, number][] = [
-    [0, -0.12], [0.22, 0.4], [0.5, 0.4], [0.5, 0.2], [0.42, 0.2], [0.42, -0.2],
-    [0.5, -0.2], [0.5, -0.4], [0.16, -0.4], [0.16, -0.2], [0.23, -0.2], [0.23, 0.02], [0, -0.4],
-  ]
-  // Right half from top centre notch to bottom, then the left half mirrored back up.
-  const points = [...half, ...half.slice(1, -1).reverse().map(([x, y]) => [-x, y] as [number, number])]
-  const shape = new Shape()
-  points.forEach(([x, y], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)))
-  return shape
 }
 
 // --- Cap --------------------------------------------------------------------

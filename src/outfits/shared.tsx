@@ -1,3 +1,4 @@
+import { Shape } from 'three'
 import { Capsule } from '../components/Capsule'
 import { bodyField } from '../figure/body'
 import { clamp, smax, type Bounds, type Field, type Vec3 } from '../figure/sdf'
@@ -89,4 +90,17 @@ export function IcedDrink({ layers, straw }: { layers: readonly DrinkLayer[]; st
       </Capsule>
     </group>
   )
+}
+
+/** A simple block letter M, 1 unit wide and centred on the origin. */
+export function blockM(): Shape {
+  const half: [number, number][] = [
+    [0, -0.12], [0.22, 0.4], [0.5, 0.4], [0.5, 0.2], [0.42, 0.2], [0.42, -0.2],
+    [0.5, -0.2], [0.5, -0.4], [0.16, -0.4], [0.16, -0.2], [0.23, -0.2], [0.23, 0.02], [0, -0.4],
+  ]
+  // Right half from top centre notch to bottom, then the left half mirrored back up.
+  const points = [...half, ...half.slice(1, -1).reverse().map(([x, y]) => [-x, y] as [number, number])]
+  const shape = new Shape()
+  points.forEach(([x, y], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)))
+  return shape
 }
