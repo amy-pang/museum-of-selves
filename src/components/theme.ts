@@ -1,14 +1,14 @@
 /** The colours and light of the building: a dark museum, with the galleries lit up. */
 export const theme = {
-  wall: '#615d5a',
-  ceiling: '#6a6663',
+  wall: '#5f5d5e',
+  ceiling: '#686667',
   plinth: '#45413e',
   /** Tints the oak floorboards. */
-  boards: '#7f746b',
-  galleryFloor: '#75695d',
+  boards: '#757374',
+  galleryFloor: '#6c6864',
   bench: '#a98a68',
   pot: '#8b8580',
-  metal: '#c9a06a',
+  metal: '#c2b097',
   /** Lettering on the walls and plinths. */
   ink: '#fbeed8',
   skylight: '#e6dccb',

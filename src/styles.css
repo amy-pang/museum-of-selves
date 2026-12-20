@@ -17,7 +17,7 @@ header p { margin: 4px 0 0; opacity: 0.85; }
 .viewport { position: relative; height: 100dvh; background: #12303b; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #fff; pointer-events: none; }
 
-:root { --plaster: #262422; --pill: #fbeed8; --pill-ink: #2b2622; }
+:root { --plaster: #252423; --pill: #fbeed8; --pill-ink: #2b2622; }
 .lobby { background: var(--plaster); cursor: grab; }
 .lobby:active { cursor: grabbing; }
 .hallway, .hallway:active { cursor: default; }
