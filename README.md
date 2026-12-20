@@ -32,7 +32,7 @@ stays responsive.
 | `src/figure/look.ts` | Colours, eye styles, and painting clothes onto the body |
 | `src/components/Figure.tsx` | The figure: body, hair, eyes, blush |
 | `src/components/Eyes.tsx` | Eye styles |
-| `src/outfits/MichiganGraduate.tsx` | Sample outfit: cap, gown, stole and tassel. View it at `/?outfit=michigan-graduate` |
+| `src/outfits/MichiganGraduate.tsx` | Sample outfit: cap, gown, stole, tassel and diploma. View it at `/?outfit=michigan-graduate` |
 | `src/components/Studio.tsx` | Scene, lighting, turntable and drag-to-turn |
 
 To change proportions, edit the numbers in `body.ts` (units: feet at y = 0, head centre at y = 1.68).

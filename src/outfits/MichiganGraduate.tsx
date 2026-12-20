@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { DoubleSide, Shape } from 'three'
+import { DoubleSide, Quaternion, Shape, Vector3 } from 'three'
 import { Capsule } from '../components/Capsule'
 import { bodyField } from '../figure/body'
 import { DEFAULT_LOOK, type Look } from '../figure/look'
@@ -9,7 +9,8 @@ import { toGeometry } from '../figure/useFigureGeometry'
 
 /**
  * Sample outfit: a University of Michigan graduate.
- * Black cap and gown, a maize stole with blue ends and block Ms, and a maize tassel.
+ * Black cap and gown, a maize stole with blue ends and block Ms, a maize tassel,
+ * and a rolled diploma in the right hand.
  */
 
 const MAIZE = '#ffcb05'
@@ -147,6 +148,50 @@ function Cap() {
   )
 }
 
+// --- Diploma ----------------------------------------------------------------
+
+const PAPER = '#f6eed8'
+/** Where the right hand grips the scroll, and the way the scroll points from there. */
+const GRIP = [-0.452, 0.625, 0.135] as const
+const SCROLL_TILT = new Quaternion().setFromUnitVectors(
+  new Vector3(0, 1, 0),
+  new Vector3(-0.42, 0.6, 0.68).normalize(),
+)
+const SCROLL_RADIUS = 0.04
+const SCROLL_BELOW = 0.085 // length on each side of the grip
+const SCROLL_ABOVE = 0.3
+
+/** A rolled diploma tied with a ribbon. Inside the group, y runs along the scroll. */
+function Diploma() {
+  const length = SCROLL_ABOVE + SCROLL_BELOW
+  const middle = (SCROLL_ABOVE - SCROLL_BELOW) / 2
+  return (
+    <group position={GRIP} quaternion={SCROLL_TILT}>
+      <mesh position={[0, middle, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[SCROLL_RADIUS, SCROLL_RADIUS, length, 40]} />
+        <meshStandardMaterial color={PAPER} roughness={0.75} />
+      </mesh>
+      {/* Rings on both ends suggest the rolled-up paper. */}
+      {[SCROLL_ABOVE, -SCROLL_BELOW].map((y) =>
+        [0.03, 0.018].map((r) => (
+          <mesh key={`${y} ${r}`} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[r, 0.0022, 8, 32]} />
+            <meshStandardMaterial color="#b59f72" roughness={0.8} />
+          </mesh>
+        )),
+      )}
+      <mesh position={[0, 0.16, 0]} castShadow>
+        <cylinderGeometry args={[SCROLL_RADIUS + 0.004, SCROLL_RADIUS + 0.004, 0.045, 40]} />
+        <meshStandardMaterial color={BLUE} roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 0.16, 0]}>
+        <cylinderGeometry args={[SCROLL_RADIUS + 0.006, SCROLL_RADIUS + 0.006, 0.017, 40]} />
+        <meshStandardMaterial color={MAIZE} roughness={0.5} />
+      </mesh>
+    </group>
+  )
+}
+
 // --- Outfit -----------------------------------------------------------------
 
 function buildOutfit() {
@@ -191,6 +236,7 @@ export function MichiganGraduate() {
         </mesh>
       ))}
       <Cap />
+      <Diploma />
     </group>
   )
 }
