@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react'
 import { Studio } from './components/Studio'
 import { DEFAULT_LOOK } from './figure/look'
-import { MICHIGAN_GRADUATE_LOOK, MichiganGraduate } from './outfits/MichiganGraduate'
+import { OUTFITS } from './outfits'
 
-// Add ?outfit=michigan-graduate to the address to see the sample outfit.
-const graduate = new URLSearchParams(location.search).get('outfit') === 'michigan-graduate'
+// Add ?outfit=name to the address to dress the figure. The names are in outfits/index.ts.
+const outfit = OUTFITS[new URLSearchParams(location.search).get('outfit') ?? '']
 
 export default function App() {
   const [ready, setReady] = useState(false)
@@ -13,8 +13,8 @@ export default function App() {
   return (
     <main className="viewport">
       {!ready && <p className="loading">Sculpting the figurine…</p>}
-      <Studio look={graduate ? MICHIGAN_GRADUATE_LOOK : DEFAULT_LOOK} onReady={onReady}>
-        {graduate && <MichiganGraduate />}
+      <Studio look={outfit?.look ?? DEFAULT_LOOK} onReady={onReady}>
+        {outfit && <outfit.Pieces />}
       </Studio>
     </main>
   )

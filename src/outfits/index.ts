@@ -1,0 +1,17 @@
+import type { ComponentType } from 'react'
+import type { Look } from '../figure/look'
+import { AMAZON_INTERN_LOOK, AmazonIntern } from './AmazonIntern'
+import { MICHIGAN_GRADUATE_LOOK, MichiganGraduate } from './MichiganGraduate'
+
+export interface OutfitEntry {
+  /** Colours painted on the body underneath. */
+  look: Look
+  /** The 3D pieces worn on top. */
+  Pieces: ComponentType
+}
+
+/** Every outfit, by the name used in the address: /?outfit=name */
+export const OUTFITS: Partial<Record<string, OutfitEntry>> = {
+  'michigan-graduate': { look: MICHIGAN_GRADUATE_LOOK, Pieces: MichiganGraduate },
+  'amazon-intern': { look: AMAZON_INTERN_LOOK, Pieces: AmazonIntern },
+}
