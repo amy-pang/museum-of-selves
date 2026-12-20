@@ -37,6 +37,7 @@ stays responsive.
 | `src/outfits/DatadogIntern.tsx` | Outfit: purple tee, trousers, badge, laptop and iced coffee. View it at `/?outfit=datadog-intern` |
 | `src/outfits/StrykerMdp.tsx` | Outfit: sweater, jeans, headphones, scalpel, instrument tray, Raspberry Pi camera and tablet. View it at `/?outfit=stryker-mdp` |
 | `src/outfits/HarvardMasters.tsx` | Outfit: cream sweater with a crimson H, backpack and laptop. View it at `/?outfit=harvard-masters` |
+| `src/outfits/SledLabResearcher.tsx` | Outfit: navy sweater with a maize M, a paper, and three robot agents solving an Einstein puzzle. View it at `/?outfit=sled-lab-researcher` |
 | `src/outfits/shared.tsx` | Sweater, trousers, sneakers, backpack, iced drinks and helpers used by several outfits |
 | `src/outfits/index.ts` | The list of outfits and their names |
 | `src/components/Studio.tsx` | Scene, lighting, turntable and drag-to-turn |
