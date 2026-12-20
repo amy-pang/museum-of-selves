@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import type { Look } from '../figure/look'
 import { AMAZON_INTERN_LOOK, AmazonIntern } from './AmazonIntern'
+import { DATADOG_INTERN_LOOK, DatadogIntern } from './DatadogIntern'
 import { MICHIGAN_GRADUATE_LOOK, MichiganGraduate } from './MichiganGraduate'
 
 export interface OutfitEntry {
@@ -14,4 +15,5 @@ export interface OutfitEntry {
 export const OUTFITS: Partial<Record<string, OutfitEntry>> = {
   'michigan-graduate': { look: MICHIGAN_GRADUATE_LOOK, Pieces: MichiganGraduate },
   'amazon-intern': { look: AMAZON_INTERN_LOOK, Pieces: AmazonIntern },
+  'datadog-intern': { look: DATADOG_INTERN_LOOK, Pieces: DatadogIntern },
 }

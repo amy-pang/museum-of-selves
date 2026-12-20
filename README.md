@@ -34,6 +34,8 @@ stays responsive.
 | `src/components/Eyes.tsx` | Eye styles |
 | `src/outfits/MichiganGraduate.tsx` | Sample outfit: cap, gown, stole, tassel and diploma. View it at `/?outfit=michigan-graduate` |
 | `src/outfits/AmazonIntern.tsx` | Outfit: hoodie, jeans, badge, backpack, iced latte and banana. View it at `/?outfit=amazon-intern` |
+| `src/outfits/DatadogIntern.tsx` | Outfit: purple tee, trousers, badge, laptop and iced coffee. View it at `/?outfit=datadog-intern` |
+| `src/outfits/shared.tsx` | Trousers, sneakers, iced drinks and helpers used by several outfits |
 | `src/outfits/index.ts` | The list of outfits and their names |
 | `src/components/Studio.tsx` | Scene, lighting, turntable and drag-to-turn |
 

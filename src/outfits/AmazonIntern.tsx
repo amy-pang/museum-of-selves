@@ -6,6 +6,18 @@ import { DEFAULT_LOOK, type Look } from '../figure/look'
 import { clamp, smax, smin, type Bounds, type Vec3 } from '../figure/sdf'
 import { surfaceNets } from '../figure/surfaceNets'
 import { toGeometry } from '../figure/useFigureGeometry'
+import {
+  Cord,
+  frontOf,
+  IcedDrink,
+  roundedBox,
+  SHOE_BOUNDS,
+  shoeField,
+  soleField,
+  TROUSER_BOUNDS,
+  trouserField,
+  type DrinkLayer,
+} from './shared'
 
 /**
  * Outfit: an Amazon software engineering intern in Seattle.
@@ -68,34 +80,9 @@ function hoodieField(x: number, y: number, z: number): number {
   return smin(d, Math.hypot(ring, (y - 1.165) * 0.9) - 0.045, 0.02)
 }
 
-const JEANS_BOUNDS: Bounds = { min: [-0.4, 0.06, -0.4], size: [0.8, 0.72, 0.8] }
-
-function jeansField(x: number, y: number, z: number): number {
-  const cuff = 0.01 * clamp((0.2 - y) / 0.015, 0, 1)
-  const ax = Math.abs(x)
-  // Keep clear of the hands, which hang beside the hips.
-  return smax(bodyField(x, y, z) - 0.018 - cuff, Math.max(0.145 - y, y - 0.72, ax - 0.36), 0.012)
-}
-
-const SHOE_BOUNDS: Bounds = { min: [-0.36, -0.03, -0.2], size: [0.72, 0.28, 0.54] }
-const SOLE_TOP = 0.035
-
-const shoeField = (x: number, y: number, z: number) =>
-  smax(bodyField(x, y, z) - 0.016, Math.max(y - 0.165, SOLE_TOP - 0.01 - y), 0.012)
-const soleField = (x: number, y: number, z: number) =>
-  smax(bodyField(x, Math.max(y, 0.04), z) - 0.026, Math.max(y - SOLE_TOP, 0.001 - y), 0.008)
-
 // --- Backpack ---------------------------------------------------------------
 
 const PACK_BOUNDS: Bounds = { min: [-0.36, 0.38, -0.82], size: [0.72, 0.76, 0.6] }
-
-/** A box with rounded edges: centre, half-size and corner radius. */
-function roundedBox(x: number, y: number, z: number, c: Vec3, half: Vec3, r: number): number {
-  const qx = Math.abs(x - c[0]) - half[0] + r
-  const qy = Math.abs(y - c[1]) - half[1] + r
-  const qz = Math.abs(z - c[2]) - half[2] + r
-  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r
-}
 
 /** The main bag. It is deep enough to sit over the long hair at the back. */
 const packField = (x: number, y: number, z: number) =>
@@ -126,13 +113,6 @@ function bananaField(x: number, y: number, z: number): number {
   const t = a / BANANA_HALF_ANGLE
   const r = 0.042 * Math.sqrt(1 - 0.8 * t * t * t * t)
   return Math.hypot(x + BANANA_CURVE - BANANA_CURVE * Math.cos(a), y - BANANA_CURVE * Math.sin(a), z) - r
-}
-
-/** The point on the front of the hoodie at a given x and y, for placing things on it. */
-function onHoodie(x: number, y: number, lift = 0): Vec3 {
-  let z = 0.5
-  while (z > 0 && hoodieField(x, y, z) > lift) z -= 0.002
-  return [x, y, z]
 }
 
 // --- Details ----------------------------------------------------------------
@@ -180,50 +160,12 @@ function Badge({ position }: { position: Vec3 }) {
   )
 }
 
-/** Iced latte in the right hand: milk at the bottom, coffee on top, ice and a straw. */
-function IcedLatte() {
-  // Each layer: bottom, top and colour. The cup widens from 0.044 to 0.06.
-  const layers = [
-    [-0.1, -0.055, '#f0dfc6'],
-    [-0.055, 0.0, '#d3a97c'],
-    [0.0, 0.055, '#a8713f'],
-  ] as const
-  const radiusAt = (y: number) => 0.044 + (0.016 * (y + 0.105)) / 0.21
-  const ice: [Vec3, number][] = [
-    [[0.02, 0.062, 0.02], 0.4],
-    [[-0.022, 0.066, 0.016], 1.1],
-    [[0.002, 0.06, -0.026], 0.2],
-    [[0.004, 0.082, 0.004], 0.8],
-  ]
-  return (
-    <group position={[-0.455, 0.675, 0.205]} rotation={[0.08, 0, 0.06]}>
-      {layers.map(([y0, y1, color]) => (
-        <mesh key={color} position={[0, (y0 + y1) / 2, 0]}>
-          <cylinderGeometry args={[radiusAt(y1) - 0.003, radiusAt(y0) - 0.003, y1 - y0, 32]} />
-          <meshStandardMaterial color={color} roughness={0.35} />
-        </mesh>
-      ))}
-      {ice.map(([position, turn], i) => (
-        <mesh key={i} position={position} rotation={[turn, turn * 2, 0.3]}>
-          <boxGeometry args={[0.027, 0.027, 0.027]} />
-          <meshStandardMaterial color="#eef6fa" roughness={0.15} />
-        </mesh>
-      ))}
-      {/* Clear cup and lid */}
-      <mesh castShadow>
-        <cylinderGeometry args={[0.06, 0.044, 0.21, 32]} />
-        <meshStandardMaterial color="#ffffff" transparent opacity={0.22} roughness={0.1} depthWrite={false} />
-      </mesh>
-      <mesh position={[0, 0.109, 0]}>
-        <cylinderGeometry args={[0.058, 0.064, 0.014, 32]} />
-        <meshStandardMaterial color="#e9f1f4" transparent opacity={0.75} roughness={0.2} />
-      </mesh>
-      <Capsule from={[0, 0.06, 0]} to={[-0.022, 0.2, 0.012]} radius={0.0075}>
-        <meshStandardMaterial color="#2f8f5b" roughness={0.5} />
-      </Capsule>
-    </group>
-  )
-}
+/** Iced latte: milk at the bottom, coffee on top. */
+const LATTE: readonly DrinkLayer[] = [
+  [-0.1, -0.055, '#f0dfc6'],
+  [-0.055, 0.0, '#d3a97c'],
+  [0.0, 0.055, '#a8713f'],
+]
 
 /** Where the left hand grips the banana, and the way the banana points from there. */
 const BANANA_GRIP = [0.452, 0.625, 0.14] as const
@@ -261,13 +203,13 @@ function buildOutfit() {
   const strand = (side: number) =>
     Array.from({ length: 9 }, (_, i) => {
       const t = i / 8
-      return onHoodie(side * (0.2 - 0.195 * t), 1.17 - 0.2 * t, 0.004)
+      return frontOf(hoodieField, side * (0.2 - 0.195 * t), 1.17 - 0.2 * t, 0.004)
     })
-  const string = (side: number) => [1.13, 1.09, 1.05, 1.01].map((y) => onHoodie(side * 0.075, y, 0.005))
-  const [bx, by, bz] = onHoodie(0, 0.9, 0.012)
+  const string = (side: number) => [1.13, 1.09, 1.05, 1.01].map((y) => frontOf(hoodieField, side * 0.075, y, 0.005))
+  const [bx, by, bz] = frontOf(hoodieField, 0, 0.9, 0.012)
   return {
     hoodie: toGeometry(surfaceNets(hoodieField, HOODIE_BOUNDS, STEP)),
-    jeans: toGeometry(surfaceNets(jeansField, JEANS_BOUNDS, STEP)),
+    jeans: toGeometry(surfaceNets(trouserField, TROUSER_BOUNDS, STEP)),
     shoes: toGeometry(surfaceNets(shoeField, SHOE_BOUNDS, STEP)),
     soles: toGeometry(surfaceNets(soleField, SHOE_BOUNDS, 0.012)),
     straps: toGeometry(surfaceNets(strapField, STRAP_BOUNDS, 0.012)),
@@ -277,17 +219,8 @@ function buildOutfit() {
     strands: [strand(-1), strand(1)],
     strings: [string(-1), string(1)],
     badge: [bx, by, bz] as Vec3,
-    smile: onHoodie(0.145, 0.985, 0.002),
+    smile: frontOf(hoodieField, 0.145, 0.985, 0.002),
   }
-}
-
-/** Joins a list of points with thin rounded pieces. */
-function Cord({ points, radius, color }: { points: Vec3[]; radius: number; color: string }) {
-  return points.slice(1).map((p, i) => (
-    <Capsule key={i} from={points[i]} to={p} radius={radius}>
-      <meshStandardMaterial color={color} roughness={0.7} />
-    </Capsule>
-  ))
 }
 
 /** Wear it by placing it inside a Figure that uses AMAZON_INTERN_LOOK. */
@@ -320,7 +253,7 @@ export function AmazonIntern() {
       <group position={outfit.smile} rotation={[-0.05, 0.38, 0]} scale={0.105}>
         <Smile />
       </group>
-      <IcedLatte />
+      <IcedDrink layers={LATTE} straw="#2f8f5b" />
       <Banana geometry={outfit.banana} />
     </group>
   )
